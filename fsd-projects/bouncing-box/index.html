@@ -18,11 +18,17 @@
       top: 100px;
       /* Change me! */
       left: 0px;
+    }
 
 
       .board {
         height: 100vh;
-        background-color: blue;
+        margin = 0;
+        background-color: rgb(0, 17, 128);
+        background-image: url("images/Gotham.jpeg");
+        background-position: center;
+        background-repeat: no-repeat;
+        background-size: cover;
       }
   </style>
   <!-- 	<script src="//cdnjs.cloudflare.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script> -->
@@ -44,6 +50,7 @@
       var box = jQuery(".box"); // reference to the HTML .box element
       var board = jQuery(".board"); // reference to the HTML .board element
       var boardWidth = board.width(); // the maximum X-Coordinate of the screen
+      var boardHeight = jQuery(window).height();
 
       // update the boardWidth variable when the window is resized
       jQuery(window).on("resize", function () {
@@ -51,14 +58,25 @@
       });
 
       // Every 50 milliseconds, call the update Function (see below)
-      setInterval(update, 50);
-
+      var interval = setInterval(update, 50);
+      function endGame() {
+        clearInterval(interval);
+      }
+       var misclicks = 0;
       // Every time the box is clicked, call the handleBoxClick Function (see below)
+      function handleBoardClick() {
+        misclicks += 1;
+        if (misclicks >=10) {
+          endGame(); changeBoxText("X"); alert ("Max Misclicks Reached");
+        }
+      }
       box.on("click", handleBoxClick);
+      board.on("click", handleBoardClick);
 
       // moves the Box to a new position on the screen along the X-Axis
-      function moveBoxTo(newPositionX) {
+      function moveBoxTo(newPositionX, newPositionY) {
         box.css("left", newPositionX);
+        box.css("top",newPositionY)
       }
 
       // changes the text displayed on the Box
@@ -74,6 +92,9 @@
       var positionX = 0;
       var points = 0;
       var speed = 10;
+      var positionY = 0;
+      var speedY = 10;
+      var randNum = Math.random()*100;
 
 
 
@@ -85,17 +106,24 @@
        * If the box drifts off the screen, turn it around!
        */
       function update() {
-        moveBoxTo(positionX);
+        moveBoxTo(positionX, positionY);
         positionX += speed;
-        if (positionX > boardWidth) {
+        positionY += speedY;
+        if (positionX > boardWidth -70) {
           speed *= -1
         }
 
-        else if (positionX < 0) {
-          speed *= -1;
+         if (positionX < 0) {
+          speed *= -1
 
         }
-
+        if (positionY > boardHeight -70){
+          speedY *= -1;
+        }
+        if (positionY < 0){
+          speedY *= -1;
+        }
+     
 
       }
 
@@ -106,11 +134,19 @@
        * - increase the speed
        * - move the box to the left side of the screen.
        */
-      function handleBoxClick() {
-        positionX = 0;
+      function handleBoxClick(event . ) {
+       event.stopPropagation();
+       
+       
+       
+       positionX = Math.random() * (boardWidth - 70);
+;
+       positionY = Math.random() * (boardHeight - 70);
+       
+       points += 1;
         changeBoxText(points);
-        points += 1;
         speed = 3 * points + 10;
+        speedY = 3 * points + 10;
 
 
 
@@ -124,3 +160,4 @@
 </body>
 
 <html>
+  </html>
